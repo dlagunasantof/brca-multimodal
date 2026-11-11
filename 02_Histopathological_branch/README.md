@@ -52,4 +52,5 @@ The cleaned scripts and notebooks were checked against the original code on synt
 ## Credits
 
 * **KimiaNet**: Riasatian et al., *Medical Image Analysis*, 2021 (weights not redistributed).
-* The mosaic-building procedure and the first feature-extraction run were adapted from the pipeline of [COLLABORATOR — TO BE COMPLETED].
+* The mosaic-building procedure and the first feature-extraction run were adapted from the pipeline of  J. S. Malagón (MindLab, Universidad Nacional de Colombia, comunicación 
+personal, 2026).
