@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "brca-multimodal: transcriptomic, histopathological and multimodal classification of breast cancer intrinsic subtypes"
+authors:
+  - family-names: Laguna-Santofimio
+    given-names: Daniela
+    orcid: "https://orcid.org/0009-0008-2040-8990"
+    affiliation: "Universidad Nacional de Colombia"
+version: "1.0.0"
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/dlagunasantof/brca-multimodal"
+keywords:
+  - breast cancer
+  - PAM50
+  - transcriptomics
+  - computational pathology
+  - MOFA+

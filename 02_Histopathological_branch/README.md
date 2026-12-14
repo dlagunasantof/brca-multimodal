@@ -1,4 +1,4 @@
-# 02_histopatologia
+# 02_Histopathological_branch
 
 Whole-slide-image (WSI) analysis for TCGA-BRCA and the INC Bogotá validation cohort.
 
@@ -6,13 +6,13 @@ Whole-slide-image (WSI) analysis for TCGA-BRCA and the INC Bogotá validation co
 
 | Path | Description |
 |---|---|
-| `00_preprocesamiento_propio/wsi_step1_segmentation.py` | Tissue segmentation of slides (thumbnail at 4x, local-variance texture map, CLAHE, triangle threshold, morphology, pen-mark and blur removal). |
-| `00_preprocesamiento_propio/wsi_step2_patch_extraction.py` | Patch extraction on a regular grid (1000 px at 40x, 500 px at 20x), quality filter, JPEG patches and `patch_info.csv` with 14 colorimetric descriptors. |
+| `00_common_preprocessing/wsi_step1_segmentation.py` | Tissue segmentation of slides (thumbnail at 4x, local-variance texture map, CLAHE, triangle threshold, morphology, pen-mark and blur removal). |
+| `00_common_preprocessing/wsi_step2_patch_extraction.py` | Patch extraction on a regular grid (1000 px at 40x, 500 px at 20x), quality filter, JPEG patches and `patch_info.csv` with 14 colorimetric descriptors. |
 | `E1_kimianet_mosaico/01_mosaic_building.ipynb` | Approach E1: *k*-medoids selection of 16 representative patches per slide and assembly of a 4000 × 4000 px mosaic, for four distances. |
 | `E1_kimianet_mosaico/02_feature_extraction.ipynb` | KimiaNet (DenseNet-121) 1024-dimensional descriptors of every mosaic. |
 | `E1_kimianet_mosaico/03_experimental_design.ipynb` | Loading and inspection of the cohort tables (paired RNA-seq / WSI patients, subtype labels). |
 
-The in-house preprocessing scripts (`00_preprocesamiento_propio`) were used for the TCGA slides that were missing from the original preprocessed set (17 slides) and for the INC Bogotá validation slides (41 slides processed, 23 finally used).
+The in-house preprocessing scripts (`00_common_preprocessing`) were used for the TCGA slides that were missing from the original preprocessed set (17 slides) and for the INC Bogotá validation slides (41 slides processed, 23 finally used).
 
 ## Data flow
 
@@ -29,8 +29,8 @@ slides (*.svs)
 ## Running the preprocessing scripts
 
 ```bash
-python 00_preprocesamiento_propio/wsi_step1_segmentation.py     --wsi-dir /path/to/slides --out-dir 00_datos/wsi_processed
-python 00_preprocesamiento_propio/wsi_step2_patch_extraction.py --wsi-dir /path/to/slides --out-dir 00_datos/wsi_processed
+python 00_common_preprocessing/wsi_step1_segmentation.py     --wsi-dir /path/to/slides --out-dir 00_datos/wsi_processed
+python 00_common_preprocessing/wsi_step2_patch_extraction.py --wsi-dir /path/to/slides --out-dir 00_datos/wsi_processed
 ```
 
 Both scripts must receive the same `--out-dir`. The slide identifier is the file name without extension (`--pattern` selects the files, default `*.svs`). Use the environment in `envs/requirements_wsi.txt`. The notebooks are executed from their own directory and read from / write to `00_datos/` and `resultados/` through relative paths defined in their first cells.

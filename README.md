@@ -2,7 +2,9 @@
 
 Thesis repository for the integrated study of TCGA-BRCA bulk RNA-seq profiles and whole-slide histopathology images, fused with MOFA+, including external validation on the INC Bogotá cohort.
 
-> **Author:** Daniela Laguna-Santofimio· **Supervisor(s):** Liliana Lopez-Kleine, Fabio A. González· **Institution:** Universidad Nacional de Colombia· **Year:** 2026
+This repository also accompanies the article *"Histopathology and Transcriptomics for Intrinsic Subtype Classification in Women with Breast Cancer: A Multimodal Benchmark with External Validation in a Colombian Cohort"* (submitted to the *International Journal of Molecular Sciences*). See [Thesis vs. article](#thesis-vs-article) for the differences between the two.
+
+> **Author:** Daniela Laguna-Santofimio · **Supervisors:** Liliana López-Kleine, Fabio A. González · **Institution:** Universidad Nacional de Colombia · **Year:** 2026
 
 ## Abstract
 
@@ -16,16 +18,16 @@ It is organised in three phases:
 
 | Phase | Module | Question |
 |---|---|---|
-| 1 | `01_transcriptomica` | How well does gene expression alone recover the subtype? |
-| 2 | `02_histopatologia` | How much subtype signal is there in the slide image, and which patch representation extracts the most? |
-| 3 | `03_multimodal` | Do the two modalities share structure, and does fusing them with MOFA+ improve on either alone? |
+| 1 | `01_Transcriptomic_branch` | How well does gene expression alone recover the subtype? |
+| 2 | `02_Histopathological_branch` | How much subtype signal is there in the slide image, and which patch representation extracts the most? |
+| 3 | `03_Multimodal_branch` | Do the two modalities share structure, and does fusing them with MOFA+ improve on either alone? |
 
-A single **patient-level train/test partition (386 / 166)** is drawn once in Phase 1 (`03_clasificadores_firma.ipynb`) and reused verbatim by Phases 2 and 3. This is what makes the modalities comparable and the fusion legitimate: the same patients are in the training set everywhere, so no image model is ever tested on a patient whose expression profile trained the transcriptomic model. Every phase also uses the same evaluation protocol — hyperparameter tuning by 5-fold stratified CV, a held-out test set, and a final 5 × 3 repeated stratified CV with a paired Wilcoxon test between the two best models.
+A single **patient-level train/test partition (386 / 166)** is drawn once in Phase 1 (`01_Transcriptomic_branch/Consensus_DEG_signature.ipynb`) and reused verbatim by Phases 2 and 3. This is what makes the modalities comparable and the fusion legitimate: the same patients are in the training set everywhere, so no image model is ever tested on a patient whose expression profile trained the transcriptomic model. Every phase also uses the same evaluation protocol — hyperparameter tuning by 5-fold stratified CV, a held-out test set, and a final 5 × 3 repeated stratified CV with a paired Wilcoxon test between the two best models.
 
 ## Repository structure
 
 ```
-tesis-brca-multimodal/
+brca-multimodal/
 ├── README.md
 ├── .gitignore
 ├── LICENSE
@@ -66,16 +68,33 @@ tesis-brca-multimodal/
 ├── 03_Multimodal_branch/                   # Phase 3 - MOFA+ integration
 │   └── MOFA_UNI-Parches-Crop.ipynb         # similarity, Mantel, MOFA+, classification, INC
 ├── supplementary/
-│   └── Supplementary_Material.pdf          # Tables S1-S15, Figures S1-S12 of the article
+│   └── Supplementary_Material.pdf          # Tables S1-S14, Figures S1-S12 of the article
 └── thesis/
     └── Anexos.pdf                          # Annexes A-F of the thesis (Spanish)
 ```
 
-**Where each section of the article lives.** Methods 1 (cohorts) -> `00_Data`. Methods 2 (transcriptomics)
--> `01_Transcriptomic_branch`. Methods 3 (histopathology) -> `02_Histopathological_branch`. Methods 4
-(multimodal integration) and 6 (external validation on the INC cohort) -> `03_Multimodal_branch`, the latter
-in PASO 9 of the notebook. Methods 5 (classification protocol) is not a separate folder: each branch runs it
-on its own representation.
+**Where each section of the article lives.**
+
+| Article section | Location in this repository |
+|---|---|
+| 2.1 Cohorts and data | `00_Data/GDC_TOOLS_TCGA_BRCA.ipynb` |
+| 2.2 Transcriptomic analysis | `01_Transcriptomic_branch/` (QC in `Transcriptomica_QC-filtered.ipynb`; limma scripts in `DEG_limma/`; 604-gene signature in `Consensus_DEG_signature.ipynb`) |
+| 2.3 Histopathological analysis | `02_Histopathological_branch/` (one folder per approach E1–E5) |
+| 2.4 Multimodal integration | `03_Multimodal_branch/MOFA_UNI-Parches-Crop.ipynb` (steps 1–8) |
+| 2.5 Classification protocol | No separate folder: each branch runs the same protocol on its own representation |
+| 2.6 External validation (INC) | Inside each branch, see the table below |
+
+**External validation on the INC Bogotá cohort (article Table 5 and Figure 3).** Each branch validates its own
+models on the INC cohort, in the notebook that trains them:
+
+| Branch (Table 5 column) | Notebook | Section |
+|---|---|---|
+| Transcriptomic (604-gene signature) | `01_Transcriptomic_branch/Consensus_DEG_signature.ipynb` | 4. External validation: INC Bogotá cohort |
+| Transcriptomic (full transcriptome, Supplementary Table S1) | `01_Transcriptomic_branch/Transcriptomica_QC-filtered.ipynb` | 5. External validation on the INC Bogotá cohort |
+| Histopathological (E3 UNI-Crop) | `02_Histopathological_branch/E2_E3_crops/E3_UNI-Crop.ipynb` | 6. External validation — INC Bogotá cohort |
+| Multimodal (MOFA+) | `03_Multimodal_branch/MOFA_UNI-Parches-Crop.ipynb` | Step 9 (projection of the INC patients, Eq. 2 of the article) |
+
+E1 (`E1_KimiaNet-Mosaic.ipynb`, section 4) also contains an INC validation, which is reported in the thesis but not in the article.
 
 ## Phase 3 — Multimodal integration with MOFA+
 
@@ -108,8 +127,8 @@ The MOFA model is cached as `mofa_model.hdf5` and reused if it exists; delete it
 ## Reproducing the analysis
 
 1. **Environments.** Create one virtual environment per modality from `envs/`. They are not interchangeable: the RNA environment requires **scikit-learn < 1.8** (the logistic-regression grid uses `multi_class`, removed in 1.8), while the WSI environment requires **NumPy >= 2** (OpenCV 4.13). The MOFA environment adds `mofapy2` (0.7.4), `gseapy` (1.2.1), `statsmodels` and `h5py` on top of the RNA one.
-2. **Data.** Follow `00_datos/descarga_gdc.md` and place the input files in `00_datos/`. Data files are excluded from version control (see `.gitignore`).
-3. **Execution order.** `01_transcriptomica` → `02_histopatologia` → `03_multimodal`. The order is a hard dependency, not a convention: Phase 1 writes the train/test partition, and Phase 3 consumes both the 604-gene signature and the WSI feature table produced in Phase 2.
+2. **Data.** Download the TCGA-BRCA files with the commands in `00_Data/GDC_TOOLS_TCGA_BRCA.ipynb`. The INC RNA-seq data are available in GEO under accession [GSE280902](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280902); the INC slides require institutional approval. Data files are excluded from version control (see `.gitignore`).
+3. **Execution order.** `01_Transcriptomic_branch` → `02_Histopathological_branch` → `03_Multimodal_branch`. The order is a hard dependency, not a convention: Phase 1 writes the train/test partition, and Phase 3 consumes both the 604-gene signature and the WSI feature table produced in Phase 2.
 4. **Outputs.** Notebooks write to `resultados/`, with a module-specific file prefix to prevent collisions.
 
 ## Reference results
@@ -210,7 +229,7 @@ The spread from 0.000 to 1.000 across models that perform almost identically on 
 2. **Nine signature genes are missing from the INC panel** and are imputed with a constant, including genes with large MOFA weights on F1 (LY6D, C6orf15, FGFBP1). Since F1 is the factor that carries the subtype signal, the projection of the INC patients onto the factor space is degraded in exactly the dimension that matters.
 3. **Different normalisations.** The INC expression data are VST-normalised and TCGA is log2(FPKM + 1); the INC slides come from a different centre, scanner and staining protocol. No batch correction is applied anywhere in the project.
 4. **MOFA does not find shared factors.** The variance decomposition splits cleanly into RNA-driven and WSI-driven factors, with no factor explaining substantial variance in both views. This is consistent with the weak Mantel correlation and is itself a result: at this sample size and with these representations, the two modalities do not share recoverable latent structure.
-5. **MOFA-WSI-only reports R² = 0.00 %** while still yielding factor scores that classify at F1 = 0.446 on the test set (0.436 ± 0.036 in repeated CV). The ten retained factors show nearly identical F statistics against subtype (11.73–13.87), a pattern consistent with redundant factors reproducing one residual signal rather than with informative histopathological structure. The baseline is reported with that caveat attached, not as a working model.
+5. **MOFA-WSI-only reports R² = 0.00 %** while still yielding factor scores that classify at F1 = 0.446 on the test set with logistic regression (0.430 ± 0.036 in repeated CV; the best repeated-CV value, 0.436 ± 0.036, is obtained with SVM). The ten retained factors show nearly identical F statistics against subtype (11.73–13.87), a pattern consistent with redundant factors reproducing one residual signal rather than with informative histopathological structure. The baseline is reported with that caveat attached, not as a working model.
 6. **Class encoding differs between phases.** Phases 1 and 2 use an explicit dictionary (LumA = 0, LumB = 1, Basal = 2); Phase 3 uses `LabelEncoder`, which sorts alphabetically (Basal = 0, LumA = 1, LumB = 2). Each notebook is internally consistent, but any comparison of saved predictions across phases must decode the labels before aligning them.
 7. **Optimistic cross-validation.** In every phase, the repeated CV is run on the full cohort with hyperparameters tuned on the training partition, and the folds share training data. Nested cross-validation would be needed for an unbiased estimate, and the Wilcoxon *p*-values are approximate.
 8. **Heterogeneous slide preprocessing.** 17 TCGA slides and all INC slides were preprocessed in-house, while the remainder came from an earlier pipeline. A batch effect between the two groups has not been ruled out.
@@ -224,10 +243,22 @@ The spread from 0.000 to 1.000 across models that perform almost identically on 
 
 ## Data availability
 
-The publicly available cohort corresponds to The Cancer Genome Atlas Breast Invasive Carcinoma (TCGA-BRCA) project, an initiative that links clinical phenotypes with molecular genotypes in invasive breast cancer (Cancer Genome Atlas Network, 2012, Nature). Clinical, genomic, pathological, and histopathological imaging data are available on the Genomic Data Commons portal (Grossman et al. 2016) of the National Cancer Institute (https://portal.gdc.cancer.gov/projects/TCGA-BRCA). To construct the working cohort, successive filters were applied to the portal: first, cases from the TCGA-BRCA project were selected; then, the files were filtered by data type, retaining only diagnostic slide images and gene expression data by RNA-seq; finally, the selection was restricted to open access files. INC data requires special permission for use.
+The publicly available cohort corresponds to The Cancer Genome Atlas Breast Invasive Carcinoma (TCGA-BRCA) project, an initiative that links clinical phenotypes with molecular genotypes in invasive breast cancer (Cancer Genome Atlas Network, 2012, Nature). Clinical, genomic, pathological, and histopathological imaging data are available on the Genomic Data Commons portal (Grossman et al. 2016) of the National Cancer Institute (https://portal.gdc.cancer.gov/projects/TCGA-BRCA). To construct the working cohort, successive filters were applied to the portal: first, cases from the TCGA-BRCA project were selected; then, the files were filtered by data type, retaining only diagnostic slide images and gene expression data by RNA-seq; finally, the selection was restricted to open access files. The INC RNA-seq data are available in the Gene Expression Omnibus under accession GSE280902. The INC histopathological images require institutional approval from the Instituto Nacional de Cancerología.
 
 ## Article and supplementary material
 
-The compiled supplementary document of the article (Supplementary Tables S1–S15 and Supplementary Figures
+The compiled supplementary document of the article (Supplementary Tables S1–S14 and Supplementary Figures
 S1–S12) is in `supplementary/`. The annexes of the thesis, in Spanish and including the functional
 enrichment analyses (DAVID, GSEA) that are not part of the article, are in `thesis/Anexos.pdf`.
+
+## Thesis vs. article
+
+The notebooks reproduce the full thesis. The article reports a subset of it, with these differences:
+
+1. **Multilayer perceptron (MLP).** `E1_KimiaNet-Mosaic.ipynb` and `E3_UNI-Crop.ipynb` (section 5) train an MLP as a sixth classifier. Its training epoch was selected on the test set, so its result is optimistic. It is kept here as part of the thesis but is **not reported in the article**.
+2. **Supplementary numbering.** The thesis version of the supplementary material had 15 tables, with the MLP in Table S5. In the article version that table was removed, and the former Tables S6–S15 are now S5–S14. The supplementary PDF in `supplementary/` follows the article numbering.
+3. **Histopathological representations in the external validation.** The article reports the INC validation of E3 only; the thesis also reports E1.
+
+## How to cite
+
+If you use this code, please cite the article (citation to be added after publication) and the archived version of this repository: **[Zenodo DOI pending]**.
