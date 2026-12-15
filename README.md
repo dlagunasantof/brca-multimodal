@@ -1,5 +1,7 @@
 # Multimodal Analysis of Breast Cancer: Transcriptomics, Histopathology and Their Integration
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25239659.svg)](https://doi.org/10.5281/zenodo.25239659)
+
 Thesis repository for the integrated study of TCGA-BRCA bulk RNA-seq profiles and whole-slide histopathology images, fused with MOFA+, including external validation on the INC Bogotá cohort.
 
 This repository also accompanies the article *"Histopathology and Transcriptomics for Intrinsic Subtype Classification in Women with Breast Cancer: A Multimodal Benchmark with External Validation in a Colombian Cohort"* (submitted to the *International Journal of Molecular Sciences*). See [Thesis vs. article](#thesis-vs-article) for the differences between the two.
@@ -94,7 +96,7 @@ models on the INC cohort, in the notebook that trains them:
 | Histopathological (E3 UNI-Crop) | `02_Histopathological_branch/E2_E3_crops/E3_UNI-Crop.ipynb` | 6. External validation — INC Bogotá cohort |
 | Multimodal (MOFA+) | `03_Multimodal_branch/MOFA_UNI-Parches-Crop.ipynb` | Step 9 (projection of the INC patients, Eq. 2 of the article) |
 
-E1 (`E1_KimiaNet-Mosaic.ipynb`, section 4) also contains an INC validation, which is reported in the thesis but not in the article.
+E1 (`E1_KimiaNet-Mosaic.ipynb`, section 4) also contains an exploratory INC validation; its results are not reported in the thesis or in the article.
 
 ## Phase 3 — Multimodal integration with MOFA+
 
@@ -257,8 +259,10 @@ The notebooks reproduce the full thesis. The article reports a subset of it, wit
 
 1. **Multilayer perceptron (MLP).** `E1_KimiaNet-Mosaic.ipynb` and `E3_UNI-Crop.ipynb` (section 5) train an MLP as a sixth classifier. Its training epoch was selected on the test set, so its result is optimistic. It is kept here as part of the thesis but is **not reported in the article**.
 2. **Supplementary numbering.** The thesis version of the supplementary material had 15 tables, with the MLP in Table S5. In the article version that table was removed, and the former Tables S6–S15 are now S5–S14. The supplementary PDF in `supplementary/` follows the article numbering.
-3. **Histopathological representations in the external validation.** The article reports the INC validation of E3 only; the thesis also reports E1.
+3. **External validation of E1.** The INC validation in `E1_KimiaNet-Mosaic.ipynb` is exploratory and is not reported in the thesis or in the article; both report only E3 as the histopathological branch.
+4. **Similarity matrices and Mantel test.** The thesis reports the earlier version computed on uncentered WSI embeddings (Mantel r = 0.112; histopathological gap = 0.0287; Luminal B not significant). The article uses the centered version described in the note of Phase 3 above (r = 0.174; gap = 0.048; significant in all three subtypes).
+5. **MOFA+ multimodal vs. RNA-only.** The thesis compares both latent spaces on the hold-out test set only (0.907 vs. 0.896). The article adds the repeated cross-validation comparison, in which the RNA-only space is better for all five classifiers.
 
 ## How to cite
 
-If you use this code, please cite the article (citation to be added after publication) and the archived version of this repository: **[Zenodo DOI pending]**.
+If you use this code, please cite the article (citation to be added after publication) and the archived version of this repository: [https://doi.org/10.5281/zenodo.25239659](https://doi.org/10.5281/zenodo.25239659).
