@@ -1,6 +1,6 @@
 # Multimodal Analysis of Breast Cancer: Transcriptomics, Histopathology and Their Integration
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25239659.svg)](https://doi.org/10.5281/zenodo.25239659)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314989.svg)](https://doi.org/10.5281/zenodo.25314989)
 
 Thesis repository for the integrated study of TCGA-BRCA bulk RNA-seq profiles and whole-slide histopathology images, fused with MOFA+, including external validation on the INC Bogotá cohort.
 
@@ -273,4 +273,4 @@ The differences between the thesis and the article are:
 
 ## How to cite
 
-If you use this code, please cite the article (citation to be added after publication) and the archived version of this repository: [https://doi.org/10.5281/zenodo.25239659](https://doi.org/10.5281/zenodo.25239659).
+If you use this code, please cite the article (citation to be added after publication) and the archived version of this repository: [https://doi.org/10.5281/zenodo.25314989](https://doi.org/10.5281/zenodo.25314989).
