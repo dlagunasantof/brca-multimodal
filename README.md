@@ -68,7 +68,8 @@ brca-multimodal/
 │           ├── run_wsi_pipeline.py         # single CLI driver: slides in, HDF5 + QC out
 │           └── wsi_processing/
 ├── 03_Multimodal_branch/                   # Phase 3 - MOFA+ integration
-│   └── MOFA_UNI-Parches-Crop.ipynb         # similarity, Mantel, MOFA+, classification, INC
+│   ├── MOFA_UNI-Parches-Crop.ipynb         # thesis version: similarity, Mantel, MOFA+, classification, INC
+│   └── MOFA_UNI-Parches-Crop_article.ipynb # article version (centered similarity/Mantel, single-view CV)
 ├── supplementary/
 │   └── Supplementary_Material.pdf          # Tables S1-S14, Figures S1-S12 of the article
 └── thesis/
@@ -82,7 +83,7 @@ brca-multimodal/
 | 2.1 Cohorts and data | `00_Data/GDC_TOOLS_TCGA_BRCA.ipynb` |
 | 2.2 Transcriptomic analysis | `01_Transcriptomic_branch/` (QC in `Transcriptomica_QC-filtered.ipynb`; limma scripts in `DEG_limma/`; 604-gene signature in `Consensus_DEG_signature.ipynb`) |
 | 2.3 Histopathological analysis | `02_Histopathological_branch/` (one folder per approach E1–E5) |
-| 2.4 Multimodal integration | `03_Multimodal_branch/MOFA_UNI-Parches-Crop.ipynb` (steps 1–8) |
+| 2.4 Multimodal integration | `03_Multimodal_branch/MOFA_UNI-Parches-Crop_article.ipynb` (steps 1–8) |
 | 2.5 Classification protocol | No separate folder: each branch runs the same protocol on its own representation |
 | 2.6 External validation (INC) | Inside each branch, see the table below |
 
@@ -94,7 +95,7 @@ models on the INC cohort, in the notebook that trains them:
 | Transcriptomic (604-gene signature) | `01_Transcriptomic_branch/Consensus_DEG_signature.ipynb` | 4. External validation: INC Bogotá cohort |
 | Transcriptomic (full transcriptome, Supplementary Table S1) | `01_Transcriptomic_branch/Transcriptomica_QC-filtered.ipynb` | 5. External validation on the INC Bogotá cohort |
 | Histopathological (E3 UNI-Crop) | `02_Histopathological_branch/E2_E3_crops/E3_UNI-Crop.ipynb` | 6. External validation — INC Bogotá cohort |
-| Multimodal (MOFA+) | `03_Multimodal_branch/MOFA_UNI-Parches-Crop.ipynb` | Step 9 (projection of the INC patients, Eq. 2 of the article) |
+| Multimodal (MOFA+) | `03_Multimodal_branch/MOFA_UNI-Parches-Crop_article.ipynb` | Step 9 (projection of the INC patients, Eq. 2 of the article) |
 
 E1 (`E1_KimiaNet-Mosaic.ipynb`, section 4) also contains an exploratory INC validation; its results are not reported in the thesis or in the article.
 
@@ -255,13 +256,20 @@ enrichment analyses (DAVID, GSEA) that are not part of the article, are in `thes
 
 ## Thesis vs. article
 
-The notebooks reproduce the full thesis. The article reports a subset of it, with these differences:
+All notebooks are the ones used for the thesis. The multimodal branch has two notebooks:
+
+| Notebook | Use |
+|---|---|
+| `03_Multimodal_branch/MOFA_UNI-Parches-Crop.ipynb` | Thesis version, kept unchanged |
+| `03_Multimodal_branch/MOFA_UNI-Parches-Crop_article.ipynb` | Article version: reproduces the values reported in the article |
+
+The differences between the thesis and the article are:
 
 1. **Multilayer perceptron (MLP).** `E1_KimiaNet-Mosaic.ipynb` and `E3_UNI-Crop.ipynb` (section 5) train an MLP as a sixth classifier. Its training epoch was selected on the test set, so its result is optimistic. It is kept here as part of the thesis but is **not reported in the article**.
 2. **Supplementary numbering.** The thesis version of the supplementary material had 15 tables, with the MLP in Table S5. In the article version that table was removed, and the former Tables S6–S15 are now S5–S14. The supplementary PDF in `supplementary/` follows the article numbering.
 3. **External validation of E1.** The INC validation in `E1_KimiaNet-Mosaic.ipynb` is exploratory and is not reported in the thesis or in the article; both report only E3 as the histopathological branch.
-4. **Similarity matrices and Mantel test.** The thesis reports the earlier version computed on uncentered WSI embeddings (Mantel r = 0.112; histopathological gap = 0.0287; Luminal B not significant). The article uses the centered version described in the note of Phase 3 above (r = 0.174; gap = 0.048; significant in all three subtypes).
-5. **MOFA+ multimodal vs. RNA-only.** The thesis compares both latent spaces on the hold-out test set only (0.907 vs. 0.896). The article adds the repeated cross-validation comparison, in which the RNA-only space is better for all five classifiers.
+4. **Similarity matrices and Mantel test.** The thesis notebook computes the WSI cosine similarity on uncentered embeddings (Mantel r = 0.112; histopathological gap = 0.0287; Luminal B not significant). The article notebook uses the embeddings L2-normalized and centered per feature, the same preprocessing used for the WSI view in MOFA+ (r = 0.174; gap = 0.048; significant in all three subtypes; Supplementary Tables S11 and S12). The only code difference is the input to `pdist` in step 2. In the article notebook, steps 1–3 were re-run in a later session after this change; the MOFA+ steps do not depend on them, which is why their execution counts are higher.
+5. **MOFA+ multimodal vs. single-view.** Both notebooks compare the three MOFA+ latent spaces on the hold-out test set (step 3c: 0.907 vs. 0.896), as reported in the thesis. The last two cells of the article notebook add the repeated 5 × 3 cross-validation reported in the article, in which the RNA-only space is better than the multimodal one for all five classifiers (Supplementary Table S14).
 
 ## How to cite
 
